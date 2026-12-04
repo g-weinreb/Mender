@@ -1,0 +1,40 @@
+[project]
+name = "mender"
+version = "0.1.0"
+description = "Mender, the Handyman Agent: report a problem in plain words, get a checked fix you can undo"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Gabriel Weinreb" }]
+requires-python = ">=3.11"
+keywords = ["agent", "self-healing", "llm", "fastapi", "langgraph", "support"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+]
+# Core: the engine, the steps, snapshots and Undo, health checks, the app map, the connectors.
+dependencies = ["pydantic>=2", "httpx>=0.27"]
+
+[project.optional-dependencies]
+# The FastAPI router and the <mender-panel> web component (served from inside the package).
+fastapi = ["fastapi>=0.110"]
+# The LangGraph runner, only for apps that already use LangGraph.
+langgraph = ["langgraph>=1.2", "langchain-core>=1.0"]
+# Claude through the official SDK (other providers need nothing extra).
+anthropic = ["anthropic>=0.100"]
+dev = ["pytest", "fastapi>=0.110", "httpx", "langgraph>=1.2", "langchain-core>=1.0"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["mender*"]
+
+[tool.setuptools.package-data]
+mender = ["static/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #f6f5f1; color: #141a2e; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .note { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+  .tag { font-size: 12px; color: #3e73f0; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Notes</h1>
+  <button id="fixit" type="button">Fix it <span id="count"></span></button>
+</header>
+<div id="notes"></div>
+<script src="/mender/panel.js"></script>
+<script>
+  // Each note carries data-mender-entity, so Mender adds a "Something wrong?" link to it.
+  fetch("/api/notes").then(r => r.json()).then(notes => {
+    const list = document.getElementById("notes");
+    for (const n of notes) {
+      const div = document.createElement("div");
+      div.className = "note";
+      div.dataset.menderEntity = `note:${n.id}`;
+      div.dataset.menderLabel = n.title;
+      const h = document.createElement("strong"); h.textContent = n.title;
+      const t = document.createElement("div"); t.textContent = n.text;
+      const g = document.createElement("div"); g.className = "tag"; g.textContent = `#${n.tag}`;
+      div.append(h, t, g);
+      list.appendChild(div);
+    }
+  });
+  document.getElementById("fixit").onclick = () => window.Mender && window.Mender.open();
+  window.addEventListener("mender-health", e => {
+    document.getElementById("count").textContent = e.detail.count ? `(${e.detail.count})` : "";
+  });
+</script>
+</body>
+</html>
