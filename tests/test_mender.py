@@ -363,6 +363,19 @@ def test_a_question_is_answered_without_fixing(toy, tmp_path, runner):
 
 
 @pytest.mark.parametrize("runner", list(RUNNERS))
+def test_the_panel_gets_the_answer_to_a_question(toy, tmp_path, runner):
+    """Regression: the API's field list left "answer" out, so the panel showed an empty Answer box."""
+    question = {"done": True, "kind": "question", "level": 0, "confidence": "high", "reason": "how-to",
+                "answer": "Open Settings and pick a reason.", "proposal": None}
+    app = FastAPI()
+    app.include_router(mender_router(engine(toy, tmp_path, [question], runner)))
+    client = TestClient(app, headers={"X-Mender": "1"})
+    report = client.post("/mender/reports", json={"text": "How do I add a reason?"}).json()
+    assert report["status"] == "answered" and report["answer"] == "Open Settings and pick a reason."
+    assert client.get(f"/mender/reports/{report['id']}").json()["answer"] == report["answer"]
+
+
+@pytest.mark.parametrize("runner", list(RUNNERS))
 def test_triage_stops_early_when_the_level_is_clearly_too_high(toy, tmp_path, runner):
     rebuild = {"done": True, "kind": "rebuild", "level": 4, "confidence": "high", "reason": "a new screen", "proposal": None}
     m = engine(toy, tmp_path, [rebuild], runner)  # install level 2 by default

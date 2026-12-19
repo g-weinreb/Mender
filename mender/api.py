@@ -42,7 +42,7 @@ def _require_header(request: Request, x_mender: str | None = Header(default=None
 PUBLIC_FIELDS = {"id", "created", "status", "text", "context", "history", "route", "problem", "diagnosis",
                  "proposal", "verification", "result", "fixed", "escalation", "error", "via", "health", "spend",
                  "trial", "merged", "reverted_to", "restore_point", "plan", "build", "build_spend", "review",
-                 "preview", "safety_note"}
+                 "preview", "safety_note", "answer"}
 
 
 def _public(report: dict) -> dict:
